@@ -42,7 +42,8 @@ class NoteCard extends StatelessWidget {
               style: TextStyle(
                 fontFamily: note.font,
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
+                // Changed from w600 to normal to remove bold effect
+                fontWeight: FontWeight.normal,
                 color: theme['text'],
               ),
               softWrap: true,
