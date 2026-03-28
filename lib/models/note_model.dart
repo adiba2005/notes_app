@@ -6,30 +6,41 @@ part 'note_model.g.dart';
 @HiveType(typeId: 1)
 class NoteModel extends HiveObject {
   @HiveField(0)
-  String title;
+  String id;
 
   @HiveField(1)
-  String text;
+  String title;
 
   @HiveField(2)
-  String font;
+  String text;
 
   @HiveField(3)
-  bool bold;
+  String font;
 
   @HiveField(4)
-  bool italic;
+  bool bold;
 
   @HiveField(5)
-  bool underline;
+  bool italic;
 
   @HiveField(6)
-  double size;
+  bool underline;
 
   @HiveField(7)
+  double size;
+
+  @HiveField(8)
   int bgColorValue;
 
+  @HiveField(9)
+  String dateTime;
+
+  // ⭐ NEW FIELD
+  @HiveField(10)
+  bool isStarred;
+
   NoteModel({
+    required this.id,
     required this.title,
     required this.text,
     required this.font,
@@ -37,16 +48,49 @@ class NoteModel extends HiveObject {
     required this.italic,
     required this.underline,
     required this.size,
-
-    // Allows Hive to pass the raw int value
+    this.isStarred = false, // Default to not starred
+    String? dateTime,
     int? bgColorValue,
-
-    // Allows the rest of the application to pass a Color object
     Color? bgColor,
-  }) : bgColorValue = bgColorValue ?? bgColor?.value ?? Colors.white.value;
+  })  : bgColorValue = bgColorValue ?? bgColor?.value ?? Colors.white.value,
+        dateTime = dateTime ?? DateTime.now().toIso8601String();
 
   Color get bgColor => Color(bgColorValue);
 
+  // ---------- FIREBASE SERIALIZATION ----------
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'text': text,
+      'font': font,
+      'bold': bold,
+      'italic': italic,
+      'underline': underline,
+      'size': size,
+      'bgColorValue': bgColorValue,
+      'dateTime': dateTime,
+      'isStarred': isStarred, // Added to map
+    };
+  }
+
+  factory NoteModel.fromMap(Map<String, dynamic> map) {
+    return NoteModel(
+      id: map['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      title: map['title'] ?? '',
+      text: map['text'] ?? '',
+      font: map['font'] ?? '',
+      bold: map['bold'] ?? false,
+      italic: map['italic'] ?? false,
+      underline: map['underline'] ?? false,
+      size: (map['size'] as num?)?.toDouble() ?? 18.0,
+      bgColorValue: map['bgColorValue'] ?? Colors.white.value,
+      dateTime: map['dateTime'],
+      isStarred: map['isStarred'] ?? false, // Added from map
+    );
+  }
+
+  // ---------- CLONING ----------
   NoteModel copyWith({
     String? title,
     String? text,
@@ -56,8 +100,11 @@ class NoteModel extends HiveObject {
     bool? underline,
     double? size,
     Color? bgColor,
+    String? dateTime,
+    bool? isStarred, // Added to copyWith
   }) {
     return NoteModel(
+      id: id,
       title: title ?? this.title,
       text: text ?? this.text,
       font: font ?? this.font,
@@ -65,10 +112,11 @@ class NoteModel extends HiveObject {
       italic: italic ?? this.italic,
       underline: underline ?? this.underline,
       size: size ?? this.size,
-      
-      // Pass the new Color, or the existing Color, to the constructor.
-      // The constructor handles converting it to bgColorValue.
-      bgColor: bgColor ?? this.bgColor, 
+      bgColor: bgColor ?? this.bgColor,
+      dateTime: dateTime ?? this.dateTime,
+      isStarred: isStarred ?? this.isStarred, // Added
     );
   }
+
+  static String generateId() => DateTime.now().millisecondsSinceEpoch.toString();
 }

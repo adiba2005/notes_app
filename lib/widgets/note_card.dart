@@ -5,6 +5,7 @@ class NoteCard extends StatelessWidget {
   final NoteModel note;
   final VoidCallback onTap;
   final VoidCallback onDelete;
+  final VoidCallback onStarToggle; // ⭐ Added for favorite logic
   final Map<String, Color> theme;
 
   const NoteCard({
@@ -12,6 +13,7 @@ class NoteCard extends StatelessWidget {
     required this.note,
     required this.onTap,
     required this.onDelete,
+    required this.onStarToggle, // ⭐ Added to constructor
     required this.theme,
   });
 
@@ -41,21 +43,31 @@ class NoteCard extends StatelessWidget {
               note.title.isEmpty ? 'Untitled Note' : note.title,
               style: TextStyle(
                 fontFamily: note.font,
-                fontSize: 16,
-                // Changed from w600 to normal to remove bold effect
+                fontSize: 18,
                 fontWeight: FontWeight.normal,
-                color: theme['text'],
+                color: theme['primary_text'] ?? theme['text'],
               ),
               softWrap: true,
               overflow: TextOverflow.visible,
             ),
             const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                onPressed: onDelete,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                // ⭐ Star / Favorite Button
+                IconButton(
+                  icon: Icon(
+                    note.isStarred ? Icons.star_rounded : Icons.star_outline_rounded,
+                    color: note.isStarred ? Colors.amber : (theme['secondary_text'] ?? Colors.grey),
+                  ),
+                  onPressed: onStarToggle,
+                ),
+                // Delete Button
+                IconButton(
+                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                  onPressed: onDelete,
+                ),
+              ],
             ),
           ],
         ),
